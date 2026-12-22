@@ -6,8 +6,8 @@ Herramienta para llenar la Rental Delivery Note de Alsina: se pega el cuadro de 
 
 ## Correlativo
 
-La página muestra el último número usado y propone el siguiente. Los números nuevos se guardan en el navegador de la computadora donde se imprimen; con "Descargar correlativo" se baja la lista completa.
+El último número usado se guarda en línea (Netlify Blobs) y todas las computadoras ven el mismo. La página propone el siguiente, reserva el número al imprimir y avisa si otra computadora ya lo usó. "Descargar correlativo" baja la lista completa.
 
-[`correlativo.csv`](correlativo.csv) es el punto de partida. No se actualiza solo.
+El servicio está en `netlify/functions/correlativo.mjs`. Solo guarda número, fecha y hora.
 
 Los cuadros de Axapta y los datos de clientes no se suben: se procesan en el navegador.

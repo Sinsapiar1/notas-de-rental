@@ -108,8 +108,10 @@ function notes(){const{L,bad}=read($('raw').value);lines=L;
   if(cl.length>1)e.push('Hay más de un cliente en el cuadro: '+cl.join(', ')+'.');
   $('err').textContent=e.join(' ');$('onceL').hidden=!d.length;
   $('onceT').textContent=d.length?`Pallet repetido: ${uniq(d.map(i=>L[i].pallet+' (item '+L[i].code+')')).join(', ')}. Contarlo una sola vez.`:''}
+let dateSet=false; // la fecha es siempre la de hoy, salvo que se corrija a mano
+function today(){if(dateSet)return;const t=new Date;$('date').value=`${two(t.getMonth()+1)}/${two(t.getDate())}/${t.getFullYear()}`}
 function parse(){$('once').checked=false;notes();const L=lines,u=k=>uniq(L.map(l=>l[k]));
-  $('order').value=u('order').join(', ');$('date').value=u('date')[0]||'';$('code').value=u('cust')[0]||'';$('name').value=u('client')[0]||'';
+  $('order').value=u('order').join(', ');dateSet=false;today();$('code').value=u('cust')[0]||'';$('name').value=u('client')[0]||'';
   $('msg').textContent='';$('next').hidden=true;consolidate()}
 
 // ---- Tabla editable ----
@@ -171,7 +173,7 @@ const two=n=>String(n).padStart(2,'0');
 const sheets=()=>{const p=pages(),one=p.map((x,i)=>{const g=svg();note(g,$('num').value,x,i+1,p.length);return g.out()}).join('');return one.repeat(+$('copies').value)};
 function make(direct){
   if(!direct&&!window.jspdf){$('msg').textContent='No cargó el generador de PDF. Recarga la página.';return}
-  const n=$('num').value,known=has(n);
+  today();const n=$('num').value,known=has(n);
   if(!known){const t=new Date;pend.push({n,d:`${t.getFullYear()}-${two(t.getMonth()+1)}-${two(t.getDate())}`,h:`${two(t.getHours())}:${two(t.getMinutes())}`});store.set('rental.pend',pend)}
   if(direct){$('paper').innerHTML=sheets();setTimeout(()=>window.print(),150)}
   else{const d=new jspdf.jsPDF({unit:'pt',format:'letter',compress:true}),g=pdfg(d),p=pages();
@@ -188,6 +190,7 @@ $('last').addEventListener('click',e=>{const n=e.target.dataset?.del;if(!n)retur
 $('raw').addEventListener('input',parse);$('once').addEventListener('change',consolidate);
 $('num').addEventListener('input',()=>{touched=true;$('num').value=$('num').value.replace(/\D/g,'');draw()});
 for(const k of['copies','order','date','code','name'])$(k).addEventListener('input',draw);
+$('date').addEventListener('input',()=>{dateSet=true});
 $('clear').addEventListener('click',()=>{wipe();$('raw').focus()});
 $('next').addEventListener('click',()=>{touched=false;propose();wipe();$('raw').focus()});
 $('csv').addEventListener('click',()=>download('correlativo.csv',new Blob([toCsv(all())],{type:'text/csv'})));
@@ -196,5 +199,6 @@ $('tb').addEventListener('input',e=>{const t=e.target;rows[t.dataset.i][t.datase
 $('tb').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b){rows.splice(b.dataset.x,1);table();draw()}});
 table();draw();
 try{localStorage.removeItem('rental.tok')}catch{}
+today();draw();
 load().catch(()=>{}).finally(()=>{propose();showReg();draw()});
 }</script></body></html>
